@@ -664,7 +664,8 @@ config TCP_CONG_CDG
 	    delay gradients." In Networking 2011. Preprint: http://goo.gl/No3vdg
 
 config TCP_CONG_BBR
-	tristate "BBR TCP"
+	tristate "BBR TCP (v1)"
+	default n
 	default n
 	help
 
@@ -680,6 +681,13 @@ config TCP_CONG_BBR
 	  deep buffers, bufferbloat, policers, or AQM schemes that do not
 	  provide a delay signal. It requires pacing, using either TCP internal
 	  pacing or the fq ("Fair Queue") pacing packet scheduler.
+
+config TCP_CONG_BBRV3
+	tristate "BBR TCP (v3)"
+	default y
+	help
+	  BBRv3 congestion control, registered separately as "bbrv3".
+	  The original BBRv1 remains available as "bbr".
 
 choice
 	prompt "Default TCP congestion control"
@@ -716,7 +724,10 @@ choice
 		bool "CDG" if TCP_CONG_CDG=y
 
 	config DEFAULT_BBR
-		bool "BBR" if TCP_CONG_BBR=y
+		bool "BBR (v1)" if TCP_CONG_BBR=y
+
+	config DEFAULT_BBRV3
+		bool "BBR (v3)" if TCP_CONG_BBRV3=y
 
 	config DEFAULT_RENO
 		bool "Reno"
@@ -742,6 +753,7 @@ config DEFAULT_TCP_CONG
 	default "dctcp" if DEFAULT_DCTCP
 	default "cdg" if DEFAULT_CDG
 	default "bbr" if DEFAULT_BBR
+	default "bbrv3" if DEFAULT_BBRV3
 	default "cubic"
 
 config TCP_MD5SIG
