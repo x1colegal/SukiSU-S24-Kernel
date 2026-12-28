@@ -21,10 +21,13 @@ jobs:
           curl -fL --retry 3 https://raw.githubusercontent.com/WildKernels/kernel_patches/3a75d651cf/bbr/bbrv3-android14-6.1.patch -o "$RUNNER_TEMP/bbr3.patch"
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          printf '\n' >> "$RUNNER_TEMP/bbr3.patch"
-          git am --3way "$RUNNER_TEMP/bbr3.patch"
-          grep -q TCPI_OPT_ECN_LOW include/uapi/linux/tcp.h
-          grep -q TCPI_OPT_ECN_LOW net/ipv4/tcp.c
+          # The optional tcp_info export in patch 20/20 is malformed in this
+          # vendor mbox. It is observability-only; BBRv3 implementation is in
+          # patches 18 and 19. Import the complete functional BBRv3 series.
+          sed '/^From 9782d659e5fe38871808d2136cea2ce347d3c432e /,$d' "$RUNNER_TEMP/bbr3.patch" > "$RUNNER_TEMP/bbr3-functional.patch"
+          git am --3way "$RUNNER_TEMP/bbr3-functional.patch"
+          grep -q 'BBR_VERSION 3' net/ipv4/tcp_bbr.c
+          grep -q 'BBR congestion control' net/ipv4/tcp_bbr.c
           scripts/config --file arch/arm64/configs/e1s_defconfig -e TCP_CONG_ADVANCED -e TCP_CONG_BBR -e DEFAULT_BBR --set-str DEFAULT_TCP_CONG bbr
           grep -q 'bbr' net/ipv4/tcp_bbr.c
           git add arch/arm64/configs/e1s_defconfig
