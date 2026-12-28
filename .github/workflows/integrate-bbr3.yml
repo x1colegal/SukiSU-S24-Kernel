@@ -1,0 +1,29 @@
+name: Integrate BBRv3
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/integrate-bbr3.yml'
+permissions:
+  contents: write
+jobs:
+  integrate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ezif
+          fetch-depth: 0
+      - name: Apply Android 6.1 BBRv3 backport
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fL --retry 3 https://raw.githubusercontent.com/WildKernels/kernel_patches/3a75d651cf/bbr/bbrv3-android14-6.1.patch -o "$RUNNER_TEMP/bbr3.patch"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git am --3way "$RUNNER_TEMP/bbr3.patch"
+          scripts/config --file arch/arm64/configs/e1s_defconfig -e TCP_CONG_ADVANCED -e TCP_CONG_BBR -e DEFAULT_BBR --set-str DEFAULT_TCP_CONG bbr
+          grep -q 'bbr' net/ipv4/tcp_bbr.c
+          git add arch/arm64/configs/e1s_defconfig
+          if ! git diff --cached --quiet; then git commit -m 'Default to BBRv3 [skip ci]'; fi
+          git push origin HEAD:ezif
