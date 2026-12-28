@@ -666,7 +666,6 @@ config TCP_CONG_CDG
 config TCP_CONG_BBR
 	tristate "BBR TCP (v1)"
 	default n
-	default n
 	help
 
 	  BBR (Bottleneck Bandwidth and RTT) TCP congestion control is a
@@ -691,7 +690,7 @@ config TCP_CONG_BBRV3
 
 choice
 	prompt "Default TCP congestion control"
-	default DEFAULT_CUBIC
+	default DEFAULT_BBRV3
 	help
 	  Select the TCP congestion control that will be used by default
 	  for all connections.
