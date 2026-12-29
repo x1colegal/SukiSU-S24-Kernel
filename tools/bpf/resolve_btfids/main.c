@@ -426,11 +426,22 @@ static int symbols_collect(struct object *obj)
 	char *name;
 
 	scn = elf_getscn(obj->efile.elf, obj->efile.symbols_shndx);
-	if (!scn)
+	if (!scn) {
+		pr_err("FAILED: cannot get symbol table section %d: %s\\n",
+		       obj->efile.symbols_shndx, elf_errmsg(-1));
 		return -1;
+	}
 
-	if (gelf_getshdr(scn, &sh) != &sh)
+	if (gelf_getshdr(scn, &sh) != &sh) {
+		pr_err("FAILED: cannot read symbol table section header: %s\\n",
+		       elf_errmsg(-1));
 		return -1;
+	}
+	if (!sh.sh_entsize) {
+		pr_err("FAILED: symbol table has zero entry size (size=%llu)\\n",
+		       (unsigned long long)sh.sh_size);
+		return -1;
+	}
 
 	n = sh.sh_size / sh.sh_entsize;
 
@@ -443,8 +454,11 @@ static int symbols_collect(struct object *obj)
 		struct btf_id *id;
 		GElf_Sym sym;
 
-		if (!gelf_getsym(obj->efile.symbols, i, &sym))
+		if (!gelf_getsym(obj->efile.symbols, i, &sym)) {
+			pr_err("FAILED: cannot decode symbol %d/%d: %s\\n",
+			       i, n, elf_errmsg(-1));
 			return -1;
+		}
 
 		if (sym.st_shndx != obj->efile.idlist_shndx)
 			continue;
