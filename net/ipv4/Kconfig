@@ -664,33 +664,23 @@ config TCP_CONG_CDG
 	    delay gradients." In Networking 2011. Preprint: http://goo.gl/No3vdg
 
 config TCP_CONG_BBR
-	tristate "BBR TCP (v1)"
+	tristate "BBR TCP"
 	default n
 	help
 
-	  BBR (Bottleneck Bandwidth and RTT) TCP congestion control is a
-	  model-based congestion control algorithm that aims to maximize
-	  network utilization, keep queues and retransmit rates low, and to be
-	  able to coexist with Reno/CUBIC in common scenarios. It builds an
-	  explicit model of the network path.  It tolerates a targeted degree
-	  of random packet loss and delay. It can operate over LAN, WAN,
-	  cellular, wifi, or cable modem links, and can use shallow-threshold
-	  ECN signals. It can coexist to some degree with flows that use
-	  loss-based congestion control, and can operate with shallow buffers,
-	  deep buffers, bufferbloat, policers, or AQM schemes that do not
-	  provide a delay signal. It requires pacing, using either TCP internal
-	  pacing or the fq ("Fair Queue") pacing packet scheduler.
-
-config TCP_CONG_BBRV3
-	tristate "BBR TCP (v3)"
-	default y
-	help
-	  BBRv3 congestion control, registered separately as "bbrv3".
-	  The original BBRv1 remains available as "bbr".
+	  BBR (Bottleneck Bandwidth and RTT) TCP congestion control aims to
+	  maximize network utilization and minimize queues. It builds an explicit
+	  model of the bottleneck delivery rate and path round-trip propagation
+	  delay. It tolerates packet loss and delay unrelated to congestion. It
+	  can operate over LAN, WAN, cellular, wifi, or cable modem links. It can
+	  coexist with flows that use loss-based congestion control, and can
+	  operate with shallow buffers, deep buffers, bufferbloat, policers, or
+	  AQM schemes that do not provide a delay signal. It requires the fq
+	  ("Fair Queue") pacing packet scheduler.
 
 choice
 	prompt "Default TCP congestion control"
-	default DEFAULT_BBRV3
+	default DEFAULT_CUBIC
 	help
 	  Select the TCP congestion control that will be used by default
 	  for all connections.
@@ -723,10 +713,7 @@ choice
 		bool "CDG" if TCP_CONG_CDG=y
 
 	config DEFAULT_BBR
-		bool "BBR (v1)" if TCP_CONG_BBR=y
-
-	config DEFAULT_BBRV3
-		bool "BBR (v3)" if TCP_CONG_BBRV3=y
+		bool "BBR" if TCP_CONG_BBR=y
 
 	config DEFAULT_RENO
 		bool "Reno"
@@ -752,7 +739,6 @@ config DEFAULT_TCP_CONG
 	default "dctcp" if DEFAULT_DCTCP
 	default "cdg" if DEFAULT_CDG
 	default "bbr" if DEFAULT_BBR
-	default "bbrv3" if DEFAULT_BBRV3
 	default "cubic"
 
 config TCP_MD5SIG
